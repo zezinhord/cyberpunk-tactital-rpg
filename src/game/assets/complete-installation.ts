@@ -48,10 +48,23 @@ export function hasInstalledEntireGame(status:GameContentStatus):boolean{
 export function installedGameBytes(catalog:PackCatalog,status:GameContentStatus):number{
  return catalog.packs.reduce((sum,p)=>sum+(status[p.id]?p.compressedBytes:0),0);
 }
+/** Native copy and decompression have different byte denominators. Map both
+ * to compressed-equivalent work units, not claimed physical bytes. 100% is
+ * reserved for the final verified seven-district state. */
+export function districtPreparationUnits(compressedBytes:number,
+ transfer:{stage:string;bytes:number;total:number}):number{
+ if(!Number.isFinite(compressedBytes)||compressedBytes<=0||
+    !Number.isFinite(transfer.bytes)||!Number.isFinite(transfer.total)||transfer.total<=0)return 0;
+ const fraction=Math.min(1,Math.max(0,transfer.bytes/transfer.total));
+ if(transfer.stage==="embedded")return Math.floor(compressedBytes*fraction/2);
+ if(transfer.stage==="unpack")return Math.floor(compressedBytes*(0.5+fraction/2));
+ if(transfer.stage==="ready")return compressedBytes;
+ return 0;
+}
 export function fullGameProgress(catalog:PackCatalog,status:GameContentStatus,
  transfer?:{id:PackId;bytes:number}|null):number{
  if(catalog.totalBytes<=0)return 0;
- const current=transfer&&!status[transfer.id]?
+ const current=transfer&&!status[transfer.id]&&Number.isFinite(transfer.bytes)?
   Math.min(Math.max(0,transfer.bytes),catalog.packs.find(p=>p.id===transfer.id)?.compressedBytes??0):0;
- return Math.min(100,Math.floor(100*(installedGameBytes(catalog,status)+current)/catalog.totalBytes));
+ return Math.min(hasInstalledEntireGame(status)?100:99,Math.floor(100*(installedGameBytes(catalog,status)+current)/catalog.totalBytes));
 }

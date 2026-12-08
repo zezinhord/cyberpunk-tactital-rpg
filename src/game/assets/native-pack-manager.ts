@@ -102,7 +102,7 @@ export async function installEmbeddedDistrict(id:PackId,
   throw new Error("Instalação APK integrada disponível somente no Android.");
  const pack=verifiedCatalog().packs.find(p=>p.id===id);
  if(!pack)throw new Error("Arquivos integrais do jogo não autenticados.");
- const listener=onProgress?await plugin.addListener("progress",onProgress):null;
+ const listener=onProgress?await plugin.addListener("progress",event=>{if(event.id===id)onProgress(event);}):null;
  try{
   const result=await plugin.installBundled({
    id,sha256:pack.sha256,compressedBytes:pack.compressedBytes,

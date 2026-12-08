@@ -84,14 +84,11 @@ export function importCharacterBackup(text:string,overwrite=false):
  const parsed=obj as Partial<CharacterBackup>;
  if(parsed.format!=="nova-arcadia-save"||parsed.version!==1||!isPlayerCharacter(parsed.character))
    return {ok:false,message:"Este arquivo não é um salvamento válido de Nova Arcádia."};
- const character=parseCharacterSave(JSON.stringify({version:1,character:parsed.character}));
+ let character=parseCharacterSave(JSON.stringify({version:1,character:parsed.character}),false);
  if(!character)return {ok:false,message:"Os dados do personagem não passaram pela validação."};
- const exists=containsCharacterSlot(character.id);
- if(exists&&!overwrite)return {ok:false,message:"Já existe um slot com este identificador. Confirme a substituição."};
- if(!exists&&!hasSlotCapacity())return {ok:false,message:"Todos os slots estão ocupados."};
  if(parsed.data && (typeof parsed.data!=="object"||Array.isArray(parsed.data)))
    return {ok:false,message:"Dados adicionais inválidos."};
- const data=parsed.data??{};
+ const data={...(parsed.data??{})};
  for(const field of Object.keys(data)){
    if(!Object.prototype.hasOwnProperty.call(CHARACTER_BACKUP_KEYS,field))
      return {ok:false,message:"Chave de backup não autorizada."};
@@ -102,6 +99,14 @@ export function importCharacterBackup(text:string,overwrite=false):
      let decoded:unknown;
      try{decoded=JSON.parse(value);}
      catch{return {ok:false,message:"Conteúdo inválido: "+field};}
+     if(field==="v09"){
+       if(!decoded||typeof decoded!=="object"||Array.isArray(decoded))
+         return {ok:false,message:"Registro V-09 inválido."};
+       const state=decoded as Record<string,unknown>;
+       if(typeof state.defeated!=="boolean"||typeof state.reported!=="boolean"||
+          (state.reported&&!state.defeated))
+         return {ok:false,message:"Registro V-09 inválido."};
+     }
      if(field==="city"&&!validateDistrictBackup(decoded))
        return {ok:false,message:"Capítulos da cidade inválidos."};
      if(field==="districtPositions"&&!validateDistrictPositions(decoded))
@@ -179,6 +184,15 @@ export function importCharacterBackup(text:string,overwrite=false):
    }else if(value!=="masculine"&&value!=="feminine")
      return {ok:false,message:"Apresentação corporal inválida."};
  }
+ // Restore V-09 from the incoming save only, never from the target slot.
+ const incomingV09=data.v09?JSON.parse(data.v09) as {defeated:boolean;reported:boolean}:null;
+ if(incomingV09?.defeated&&!character.questRewards.includes("v09"))
+   character={...character,questRewards:[...character.questRewards,"v09"]};
+ if(character.questRewards.includes("v09"))
+   data.v09=JSON.stringify({defeated:true,reported:incomingV09?.reported===true});
+ const exists=containsCharacterSlot(character.id);
+ if(exists&&!overwrite)return {ok:false,message:"Já existe um slot com este identificador. Confirme a substituição."};
+ if(!exists&&!hasSlotCapacity())return {ok:false,message:"Todos os slots estão ocupados."};
  const storage=globalThis.localStorage;
  if(!storage)return {ok:false,message:"Armazenamento local indisponível."};
  // Snapshot de todos os registros atingidos: importações interrompidas não

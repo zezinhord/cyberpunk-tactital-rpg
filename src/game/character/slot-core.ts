@@ -38,7 +38,7 @@ function recoverSlotIds():string[]{
 export function readSlotIds():string[]{
  try{
   const raw=globalThis.localStorage?.getItem(CHARACTER_SLOT_INDEX);
-  if(!raw)return [];
+  if(raw===null||raw===undefined||raw==="")return recoverSlotIds();
   let parsed:unknown;
   try{parsed=JSON.parse(raw);}catch{return recoverSlotIds();}
   if(!Array.isArray(parsed))return recoverSlotIds();

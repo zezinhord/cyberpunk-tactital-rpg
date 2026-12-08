@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {PACK_IDS,deliverySize,type PackId} from "../game/assets/pack-catalog.ts";
 import {isCompleteGameCatalog,emptyContentStatus,hasInstalledEntireGame,
- installedGameBytes,fullGameProgress} from "../game/assets/complete-installation.ts";
+ installedGameBytes,fullGameProgress,districtPreparationUnits} from "../game/assets/complete-installation.ts";
 import {formatAssetSize,inspectPack,installEmbeddedDistrict,integratedApkStatus,
  nativePackPlatform,verifiedCatalog} from "../game/assets/native-pack-manager.ts";
 import "../game-installation.css";
@@ -40,10 +40,9 @@ export default function GameInstallationGate({children}:{children:ReactNode}){
  const [apkBytes,setApkBytes]=useState(0);
  const busy=useRef(false);
  const currentBytes=installedGameBytes(catalog,installed);
- const progress=fullGameProgress(catalog,installed,transfer);
  const activeBytes=transfer&&!installed[transfer.id]?
-  Math.min(Math.max(0,transfer.bytes),catalog.packs.find(p=>p.id===transfer.id)?.compressedBytes??0):0;
- const preparedBytes=currentBytes+activeBytes;
+  districtPreparationUnits(catalog.packs.find(p=>p.id===transfer.id)?.compressedBytes??0,transfer):0;
+ const progress=fullGameProgress(catalog,installed,transfer?{id:transfer.id,bytes:activeBytes}:null);
  const total=deliverySize(catalog);
 
  async function readInstalled():Promise<Record<PackId,boolean>>{
@@ -77,7 +76,7 @@ export default function GameInstallationGate({children}:{children:ReactNode}){
     setSelected(id);
     setTransfer({id,stage:"embedded",bytes:0,total:0});
     const installedDistrict=await installEmbeddedDistrict(id,event=>{
-     setTransfer({id,stage:event.stage,bytes:event.bytes,total:event.total});
+     if(event.id===id)setTransfer({id,stage:event.stage,bytes:event.bytes,total:event.total});
     });
     if(!installedDistrict.installed)
      throw new Error("O recurso obrigatório não passou pela verificação de integridade.");
@@ -103,18 +102,19 @@ export default function GameInstallationGate({children}:{children:ReactNode}){
  // ONE single automatic installation process on every native startup.
  // A release missing the seven internal archives is INVALID, never an
  // 'optional DLC' fallback and never a silent remote download.
- useEffect(()=>{
-  let active=true;
+ async function verifyAndPrepare(isActive:()=>boolean=()=>true):Promise<void>{
+  if(busy.current)return;
+  setPhase("checking");
+  setError("");
   if(!enabled){setPhase("ready");return;}
   if(!valid){
    setError("Este APK não contém o catálogo completo da versão 2.0.");
    setPhase("invalid");
    return;
   }
-  void (async()=>{
-   try{
+  try{
     const bundle=await integratedApkStatus();
-    if(!active)return;
+    if(!isActive())return;
     if(Number.isFinite(bundle.apkBytes)&&Number(bundle.apkBytes)>0)setApkBytes(Number(bundle.apkBytes));
     if(!bundle.allBundled||bundle.bundledCount!==PACK_IDS.length){
      setError("Este instalador não contém os sete distritos obrigatórios da versão 2.0. Instale o APK completo, sem remover seus dados.");
@@ -122,16 +122,19 @@ export default function GameInstallationGate({children}:{children:ReactNode}){
      return;
     }
     const latest=await readInstalled();
-    if(!active)return;
+    if(!isActive())return;
     if(hasInstalledEntireGame(latest))setPhase("ready");
     else void prepareFullGame(latest); // Reuse verified state, no duplicate disk scan.
    }catch(e){
-    if(!active)return;
+    if(!isActive())return;
     setError("Falha ao verificar os arquivos obrigatórios: "+
      (e instanceof Error?e.message:String(e)).slice(0,170));
     setPhase("failed");
    }
-  })();
+ }
+ useEffect(()=>{
+  let active=true;
+  void verifyAndPrepare(()=>active);
   return ()=>{active=false;};
  },[enabled,valid]);
 
@@ -154,12 +157,12 @@ export default function GameInstallationGate({children}:{children:ReactNode}){
     {(phase==="installing"||phase==="failed")&&<>
      <div className="na-install-meter">
       <div><strong>{progress}% preparado</strong>
-       <span>{formatAssetSize(preparedBytes)}/{formatAssetSize(catalog.totalBytes)} · arquivos dos distritos</span></div>
+       <span>{formatAssetSize(currentBytes)}/{formatAssetSize(catalog.totalBytes)} · arquivos verificados</span></div>
       <div className="na-install-track" role="progressbar" aria-valuenow={progress}
        aria-label="Preparação automática dos distritos" aria-valuemin={0} aria-valuemax={100}>
        <span style={{width:progress+"%"}}/>
       </div>
-      <small>{apkBytes>0?"APK integral medido: ":"Pacote integral previsto: "}{formatAssetSize(apkBytes||total.totalBytes)} · recursos-base e estrutura do APK: {formatAssetSize(Math.max(0,(apkBytes||total.totalBytes)-catalog.totalBytes))} · arquivos dos distritos a verificar: {formatAssetSize(catalog.totalBytes)}. A barra mede somente os arquivos dos distritos; nenhum download adicional.</small>
+      <small>{apkBytes>0?"APK integral medido: ":"Pacote integral previsto: "}{formatAssetSize(apkBytes||total.totalBytes)} · recursos-base e estrutura do APK: {formatAssetSize(Math.max(0,(apkBytes||total.totalBytes)-catalog.totalBytes))} · arquivos dos distritos a verificar: {formatAssetSize(catalog.totalBytes)}. A barra estima o trabalho de cópia e extração; os bytes verificados são exibidos separadamente. Nenhum download adicional.</small>
      </div>
      <div className="na-install-districts">
       {PACK_IDS.map(id=><div key={id}
@@ -181,7 +184,7 @@ export default function GameInstallationGate({children}:{children:ReactNode}){
     {(phase==="invalid"||phase==="failed")&&<p className="na-install-error" role="alert">{error}</p>}
     {phase==="failed"&&<div className="na-install-actions">
       <button type="button" className="primary"
-       onClick={()=>void prepareFullGame()}>Tentar novamente após corrigir o problema</button>
+       onClick={()=>void verifyAndPrepare()}>Tentar novamente após corrigir o problema</button>
     </div>}
     <footer>
      <span>Espaço disponível: {formatAssetSize(free)}</span>

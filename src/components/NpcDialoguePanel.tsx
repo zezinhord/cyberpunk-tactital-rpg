@@ -29,6 +29,7 @@ export default function NpcDialoguePanel({
  const [settings,setSettings]=useState<CinematicPreferences>(readCinematicPreferences);
  const [visible,setVisible]=useState(motionReduced||settings.speed==="instant"?page.text.length:0);
  const [history,setHistory]=useState(false);
+ const transition=useRef<{key:string;at:number}|null>(null);
  const emotion=dialogueEmotion(page.text);
  const portrait=characterPortrait(page.speaker,page.role);
  const actualChildren=visibleDialogueChoices(children);
@@ -40,6 +41,14 @@ export default function NpcDialoguePanel({
   .toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .replace(/[^a-z0-9]+/g,"-");
  const sceneId=page.cinematicId??generatedSceneId;
+ const pageKey=JSON.stringify([sceneId,pageIndex,page.text]);
+ const claimTransition=()=>{
+  const now=Date.now();
+  if(transition.current?.key===pageKey&&now-transition.current.at<400)return false;
+  transition.current={key:pageKey,at:now};return true;
+ };
+ const record=()=>{if(mode==="cinematic"&&characterId)markCinematicSeen(characterId,sceneId);};
+ const advance=()=>{if(claimTransition()){record();onNext();}};
  const changeSettings=(speed:CinematicPreferences["speed"])=>{
   setSettings(previous=>{
    const next={...previous,speed};saveCinematicPreferences(next);return next;
@@ -63,19 +72,19 @@ export default function NpcDialoguePanel({
  useEffect(()=>{
   if(!settings.autoPlay||pendingChoice||history||
     visible<page.text.length||pageIndex+1>=totalPages)return;
-  const timer=window.setTimeout(()=>onNext(),Math.max(1800,
+  const timer=window.setTimeout(advance,Math.max(1800,
     Math.min(5400,page.text.length*28)));
   return ()=>window.clearTimeout(timer);
  },[settings.autoPlay,pendingChoice,history,visible,page.text.length,
-   pageIndex,totalPages,onNext]);
+   pageIndex,totalPages,onNext,sceneId,characterId,mode]);
  const incomplete=visible<page.text.length;
- const record=()=>{if(mode==="cinematic"&&characterId)markCinematicSeen(characterId,sceneId);};
  const next=()=>{
   if(incomplete){setVisible(page.text.length);return;}
   if(pendingChoice)return; // No choice can be silently accepted or skipped.
-  record();onNext();
+  advance();
  };
  const answer=(choice:ConversationOption)=>{
+  if(!claimTransition())return;
   record();onAnswer(choice); // Existing mission engine persists consequence.
  };
  return <div className="dialogue-scrim na-narrative-scrim" role="presentation"
@@ -128,9 +137,9 @@ export default function NpcDialoguePanel({
        </p>}
      <div className="na-dialogue-choices">
       {actualChildren}
-      {page.choices&&<div className="dialogue-choice-list" role="group"
+      {Boolean(page.choices?.length)&&<div className="dialogue-choice-list" role="group"
          aria-label="Respostas do protagonista">
-        {page.choices.map((choice,i)=><button type="button" key={choice.id}
+        {page.choices?.map((choice,i)=><button type="button" key={choice.id}
           onClick={()=>answer(choice)}>
           <span aria-hidden="true">{String(i+1).padStart(2,"0")}</span>{choice.label}
          </button>)}

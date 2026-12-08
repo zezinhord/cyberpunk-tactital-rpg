@@ -1,9 +1,10 @@
-name: Nova Arcadia RC20 — Stages 5, 6, 7 Narrative, Equipment Economy and Mobile Accessibility QA
+name: Nova Arcadia RC21 — Regressions, Offline Integrity and Save Recovery
 on:
   push:
     branches:
       - feature/nova-arcadia-v20-rc20-story-equipment-mobile
       - hotfix/nova-arcadia-rc20-dialogue-visual-install
+      - feature/nova-arcadia-v20-rc21-reconsolidation
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
       - name: RC20 21 narrative aftermaths, stat-calibrated equipment, rare salvage, Android mobile accessibility
         run: |
           node scripts/test-rc20-hd-sprites.mjs
+          node --experimental-strip-types scripts/test-rc21-reconsolidation.mjs
           node --experimental-strip-types scripts/test-rc20-dialogue-hotfix.mjs
           node --experimental-strip-types scripts/test-rc20-story-equipment.mjs
           node --experimental-strip-types scripts/test-rc20-mobile-accessibility.mjs

@@ -20,7 +20,7 @@ export function isPlayerCharacter(value: unknown): value is PlayerCharacter {
     && typeof candidate.introductionCompleted === "boolean";
 }
 
-export function parseCharacterSave(raw:string):PlayerCharacter|null {
+export function parseCharacterSave(raw:string,migrateV09=true):PlayerCharacter|null {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
@@ -37,13 +37,13 @@ export function parseCharacterSave(raw:string):PlayerCharacter|null {
       ? saved.questRewards.filter((id):id is string=>typeof id==="string"):[];
     // Compatibilidade: personagens que venceram a V-09 antes deste patch já
     // receberam a recompensa pelo formato legado. Nunca conceder XP duas vezes.
-    if(readV09(saved.id).defeated && !rewardIds.includes("v09"))rewardIds.push("v09");
+    if(migrateV09&&readV09(saved.id).defeated && !rewardIds.includes("v09"))rewardIds.push("v09");
     const initial:PlayerCharacter={...saved,classId,abilities:[...new Set([...savedAbilities,...starting])],
       skills:Array.isArray(saved.skills)?saved.skills:[],
       questRewards:[...new Set(rewardIds)],
       attributes:saved.attributes && typeof saved.attributes==="object"?saved.attributes:{}};
     const normalized=normalizeProgression(initial);
-    if(normalized.questRewards.includes("v09"))markV09Defeated(saved.id);
+    if(migrateV09&&normalized.questRewards.includes("v09"))markV09Defeated(saved.id);
     return normalized;
   } catch {
     return null;

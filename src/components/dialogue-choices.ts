@@ -4,6 +4,6 @@ export function visibleDialogueChoices(children:ReactNode):ReactNode[]{
  return Children.toArray(children).flatMap(child=>{
   if(isValidElement<{children?:ReactNode}>(child)&&child.type===Fragment)
    return visibleDialogueChoices(child.props.children);
-  return [child];
+  return isValidElement(child)?[child]:[]; // Text, numbers and empty JSX are not decisions.
  });
 }
