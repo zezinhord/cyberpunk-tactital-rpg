@@ -27,11 +27,11 @@ jobs:
       - name: Checkout pinned RC21 game source within original QA201 signing cache scope
         uses: actions/checkout@v4
         with:
-          ref: 6709aa43687ff4de2f63685d364f19b9cbe224f2
+          ref: 91730c0cf92cb8affdd555d3d40c1f88ce1e9dbe
       - name: Verify source includes the latest tactical maps and cinematics and is not an older detached commit
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "6709aa43687ff4de2f63685d364f19b9cbe224f2"
+          test "$(git rev-parse HEAD)" = "91730c0cf92cb8affdd555d3d40c1f88ce1e9dbe"
           test -s src/game/combat/tactical-maps.ts
           test -s src/game/story/cinematic-engine.ts
           test -s src/game/story/cinematic-battles.ts
@@ -43,7 +43,7 @@ jobs:
           test -s src/game/story/battle-aftermath.ts
           test -s src/game/story/battle-salvage.ts
           test -s src/accessibility-rc20.css
-          echo "RC21 SOURCE SHA (pinned): 6709aa43687ff4de2f63685d364f19b9cbe224f2" >> "$GITHUB_STEP_SUMMARY"
+          echo "RC21 SOURCE SHA (pinned): 91730c0cf92cb8affdd555d3d40c1f88ce1e9dbe" >> "$GITHUB_STEP_SUMMARY"
           echo "QA201 SIGNING CACHE WORKFLOW REF: $GITHUB_REF" >> "$GITHUB_STEP_SUMMARY"
       - name: Node.js 22
         uses: actions/setup-node@v4
