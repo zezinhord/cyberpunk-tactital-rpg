@@ -12,3 +12,6 @@ Branch de integração: feature/nova-arcadia-v20-rc21-reconsolidation. Não atua
 - Teste de instalação offline limpa, atualização RC20->RC21, retorno do Android e sessão de campanha por toque, incluindo Amara, combate, cura, recompensas e retomada de save.
 - Verificar SHA256 do APK e preservar uma cópia fora de artefatos com expiração. RC20: https://github.com/zezinhord/cyberpunk-tactital-rpg/actions/runs/45422510881 (artefato expira 24/12/2026).
 - Não substituir pelo APK Lite nem distribuir distritos opcionais. Não declarar estabilidade de aparelho físico sem teste.
+
+## Incidente de assinatura 08/12/2026
+O QA completo passou (48138090063). O APK QA201 parou por ausência da chave no cache (48138099737). Não recriar chave usando o mesmo applicationId. Criar edição paralela de teste com applicationId qa202.r<run>a<attempt>, assinatura efêmera exclusiva e todos os sete arquivos obrigatórios. Não é Lite e não substitui QA201; transferir personagem via exportação/importação do próprio jogo. Não prometer upgrade direto desta edição. Para distribuição durável, recuperar chave QA201 original ou provisionar chave de assinatura sob controle do proprietário, com novo ID estável e migração via backup. Nunca publicar chaves em artefatos, código ou logs.

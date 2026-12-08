@@ -4,17 +4,23 @@ import {readFileSync,writeFileSync} from "node:fs";
 // Pacote QA 0.9.1 isolado: a chave privada da QA 0.9.0 vive em outro escopo
 // de cache do GitHub Actions. Nunca reutilizar o mesmo package ID com uma
 // assinatura nova, pois isso impediria a atualização pelo Android.
-const qaVariant=process.env.NA_QA_VARIANT==="v201"?"v201":
+const qaVariant=process.env.NA_QA_VARIANT==="v202"?"v202":
+ process.env.NA_QA_VARIANT==="v201"?"v201":
  process.env.NA_QA_VARIANT==="v200"?"v200":
  process.env.NA_QA_VARIANT==="v100"?"v100":
  process.env.NA_QA_VARIANT==="v091"?"v091":"v090";
 // Nunca reusar o identificador do QA 0.9.1 com certificado de outra branch.
-const packageId=qaVariant==="v201"?"com.cyberpunk.tacticalrpg.qa201":
+const isolatedSuffix=process.env.NA_QA202_SUFFIX??"";
+if(qaVariant==="v202"&&!/^\.r[0-9]+a[0-9]+$/.test(isolatedSuffix))
+ throw Error("QA202 requires a unique run/attempt suffix; never overwrite another signing identity.");
+const packageId=qaVariant==="v202"?"com.cyberpunk.tacticalrpg.qa202"+isolatedSuffix:
+ qaVariant==="v201"?"com.cyberpunk.tacticalrpg.qa201":
  qaVariant==="v200"?"com.cyberpunk.tacticalrpg.qa200":
  qaVariant==="v100"?"com.cyberpunk.tacticalrpg.qa100":
  qaVariant==="v091"?"com.cyberpunk.tacticalrpg.qa091":
  "com.cyberpunk.tacticalrpg.qa";
-const appLabel=qaVariant==="v201"?"Nova Arcádia 2.0":
+const appLabel=qaVariant==="v202"?"Nova Arcádia RC21 (Teste)":
+ qaVariant==="v201"?"Nova Arcádia 2.0":
  qaVariant==="v200"?"Nova Arcádia 2.0 QA":
  qaVariant==="v100"?"Nova Arcádia Final QA":
  qaVariant==="v091"?"Nova Arcádia QA 0.9.1":"Nova Arcádia QA";

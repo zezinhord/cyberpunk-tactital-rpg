@@ -44,7 +44,7 @@ export function nativePackPlatform():boolean{
 }
 const trustedBaseUri=(value:unknown):value is string=>
  typeof value==="string"&&
- /^file:\/\/\/data\/(?:user\/\d+|data)\/com\.cyberpunk\.tacticalrpg\.qa20[01]\/files\/na-expansion-packs\/[a-z0-9-]+\/$/.test(value);
+ /^file:\/\/\/data\/(?:user\/\d+|data)\/com\.cyberpunk\.tacticalrpg\.(?:qa20[01]|qa202\.r[0-9]+a[0-9]+)\/files\/na-expansion-packs\/[a-z0-9-]+\/$/.test(value);
 export function packForRoom(room:string):AssetPackEntry|null{
  const catalog=verifiedCatalog();
  const pack=catalog.packs.find(p=>room.startsWith(p.id+"-"));
@@ -78,7 +78,7 @@ export async function packArtworkPreviewUrl(
   (pathHint===undefined||a.path.includes(pathHint)));
  if(!asset||!isAssetPath(asset.path)||!/\.(png|webp)$/.test(asset.path))return null;
  const result=await plugin.preview({id:pack.id,path:asset.path,maxWidth});
- const previewPattern=/^file:\/\/\/data\/user\/[0-9]+\/com\.cyberpunk\.tacticalrpg\.qa201\/cache\/na-art-previews\/[a-z0-9-]+\/[a-f0-9]{64}-[0-9]+\.jpg$/;
+ const previewPattern=/^file:\/\/\/data\/user\/[0-9]+\/com\.cyberpunk\.tacticalrpg\.(?:qa201|qa202\.r[0-9]+a[0-9]+)\/cache\/na-art-previews\/[a-z0-9-]+\/[a-f0-9]{64}-[0-9]+\.jpg$/;
  if(!previewPattern.test(String(result.uri))||typeof result.bytes!=="number"||
     result.bytes<=0||result.bytes>5_000_000)
   throw new Error("Invalid local game preview path");
