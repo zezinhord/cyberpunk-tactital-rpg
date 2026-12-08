@@ -1,0 +1,82 @@
+/* Progressão tática: leitura compacta em Android horizontal sem romper o tema. */
+.na-tree{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;color:#e7eee9}
+.na-tree-intro,.na-tree-section{background:rgba(14,33,40,.94);border:1px solid #496e75;border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.na-tree h4{margin:0;font-size:15px;color:#e9e7da}
+.na-tree p{font-size:12px;line-height:1.42;margin:3px 0;color:#c7d4d5}
+.na-tree-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.na-tree-summary small{font:700 10px monospace;letter-spacing:1px;color:#70bac4}
+.na-tree-points{display:flex;gap:7px;flex-wrap:wrap}
+.na-tree-points strong{background:#294348;border:1px solid #669599;border-radius:6px;padding:8px;font:700 12px monospace}
+.na-tree-xp-track{height:6px;border-radius:4px;background:#34414b;overflow:hidden}
+.na-tree-xp-track>span{height:100%;display:block;background:#64bac6;transition:width .2s ease}
+.na-tree-tabs{display:flex;gap:8px}
+.na-tree-tabs button{flex:1;border:1px solid #647981;background:#1b3038;color:#e8f0ee;border-radius:7px;min-height:48px;padding:7px 12px;font-weight:700;font-size:12px}
+.na-tree-tabs button.selected{border-color:#7fd4d9;background:#205762}
+.na-tree-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.na-tree-node{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #55666d;border-radius:8px;background:#18272f;min-width:0;min-height:150px}
+.na-tree-node.unlocked{border-color:#66b5c2;background:#20333d}
+.na-tree-node.locked{border-style:dashed}
+.na-tree-node>div{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.na-tree-node strong{font-size:13px;color:#f0f0e6}
+.na-tree-node span,.na-tree-node small{font:600 11px/1.3 monospace;color:#b8cbd0}
+.na-tree-node button{margin-top:auto;border:1px solid #64aeb4;background:#21565d;border-radius:7px;color:#f4faf5;min-height:48px;padding:8px;font-size:12px;font-weight:700;touch-action:manipulation}
+.na-tree-node button:disabled{opacity:.55;cursor:default}
+.na-tree-preview{font:600 11px/1.4 monospace;color:#ebc07a!important}
+.na-tree-feedback{background:#294047;color:#d6f0f5;padding:8px;border:1px solid #567f87;border-radius:5px}
+.na-tree-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.na-tree-branch{min-width:0;display:flex;flex-direction:column;gap:4px;background:rgba(25,45,56,.6);border:1px solid #45616f;border-radius:8px;padding:8px}
+.na-tree-branch-heading{min-height:65px;padding:4px 2px}
+.na-tree-branch-heading h4{font-size:13px;color:#76cad4}
+.na-tree-branch-heading p{font-size:11px}
+.na-tree-branch .na-tree-node{min-height:175px}
+.na-tree-connection{display:flex;align-items:center;justify-content:center;flex-direction:column;height:24px;color:#76cad4;font-size:11px;line-height:1}
+@media(max-width:700px){
+ .na-tree-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .na-tree-branches{grid-template-columns:repeat(3,minmax(168px,1fr));overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px;scroll-snap-type:x proximity}
+ .na-tree-branch{scroll-snap-align:start}
+}
+@media(max-height:450px){.na-tree-intro,.na-tree-section{padding:9px}.na-tree-branch-heading{min-height:52px}}
+
+.na-level-up-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;
+ border:1px solid #83c8d2;background:rgba(19,62,73,.97);color:#f0e6c9;border-radius:6px;margin:5px 10px;font-size:12px;flex-wrap:wrap}
+.na-level-up-alert strong{flex:1;min-width:160px}
+.na-level-up-alert button{min-height:48px;min-width:48px;border:1px solid #87d4de;border-radius:6px;background:#1b4d59;
+ color:#f1f4ee;padding:8px 12px;font-weight:700;touch-action:manipulation}
+
+.na-tree-mastery-note{
+ display:block;color:#e9c388;font:600 10px/1.4 var(--mono);
+ padding:3px 2px;overflow-wrap:anywhere
+}
+
+/* Two-role specialization: one compact panel, not a second vertical HUD.
+ * Strong focus states and >=48px mobile controls for landscape Android.
+ */
+.na-multiclass-panel{display:flex;flex-direction:column;gap:9px;padding:12px;
+ background:linear-gradient(120deg,rgba(22,46,58,.98),rgba(24,35,48,.95));
+ border:1px solid #6b949d;border-radius:9px;color:#e4ebea}
+.na-multiclass-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px}
+.na-multiclass-head strong{font:800 13px/1.35 var(--mono);color:#b2edf4}
+.na-multiclass-head small,.na-multiclass-panel p{font:500 11px/1.45 var(--mono);color:#bcd2d4;margin:0}
+.na-multiclass-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.na-multiclass-actions label{grid-column:1/-1;font:700 11px var(--mono);color:#d8e1da}
+.na-multiclass-actions select,.na-multiclass-actions button{
+ min-height:48px;border-radius:7px;border:1px solid #6aabb5;
+ background:#183944;color:#f0f6f5;padding:9px;font:700 12px var(--mono);
+ touch-action:manipulation;max-width:100%
+}
+.na-multiclass-actions button{background:#23606a;white-space:normal;max-width:225px}
+.na-multiclass-actions button:disabled{opacity:.55;cursor:not-allowed}
+.na-multiclass-actions select:focus-visible,.na-multiclass-actions button:focus-visible,
+.na-hybrid-tabs button:focus-visible{outline:2px solid #f0c67f;outline-offset:2px}
+.na-archetype-preview,.na-multiclass-result{border-left:3px solid #e7c27e;
+ background:rgba(73,56,29,.28);padding:8px;border-radius:4px}
+.na-archetype-preview strong,.na-multiclass-result strong{
+ color:#f3d7aa;font:800 12px/1.4 var(--mono)}
+.na-archetype-preview small{display:block;color:#e5c582;margin-top:5px}
+.na-hybrid-tabs button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:740px), (max-height:430px){
+ .na-multiclass-panel{padding:9px}
+ .na-multiclass-actions{grid-template-columns:1fr}
+ .na-multiclass-actions button{max-width:none}
+ .na-hybrid-tabs button{padding:7px;font-size:11px}
+}

@@ -1,13 +1,18 @@
 {
   "name": "cyberpunk-tactical-rpg",
   "private": true,
-  "version": "0.6.5-beta",
+  "version": "2.0.0-rc.21",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "generate:characters": "python tools/generate_character_sprites.py",
+    "generate:v20-art": "python tools/generate_v20_illustrations.py",
+    "generate:soundscapes": "python tools/generate_soundscapes.py",
+    "prebuild": "npm run generate:characters && npm run generate:soundscapes && npm run generate:v20-art",
+    "predev": "npm run generate:characters",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "cap:sync": "cap sync android",
